@@ -11,37 +11,60 @@ export default async function MenuPage() {
   });
 
   return (
-    <>
-      <div className="pageTitle">
-        <p className="eyebrow">Pilihan rasa</p>
-        <h1>Daftar Menu</h1>
-        <p>Pilih hidangan favoritmu.</p>
-      </div>
+    <main className="menuPage">
+      <section className="menuContent">
 
-      <div className="grid">
-        {menus.map((m) => (
-          <article className="menuCard" key={m.id}>
-            <MenuImage src={m.gambar} alt={m.nama} />
+        {/* JUDUL HALAMAN */}
+        <div className="pageTitle">
+          <p className="eyebrow">Pilihan Rasa</p>
+          <h1>Daftar Menu</h1>
+          <p>Pilih hidangan favoritmu.</p>
+        </div>
 
-            <div className="cardBody">
-              <h2>{m.nama}</h2>
-              <p>{m.deskripsi}</p>
-              <strong>{rupiah(m.harga)}</strong>
-              <AddToCart menu={m} />
-            </div>
-          </article>
-        ))}
+        {/* JUMLAH MENU */}
+        <div className="menuResult">
+          Menampilkan {menus.length} menu
+        </div>
 
-        {menus.length === 0 && <p>Belum ada menu.</p>}
-      </div>
-    </>
+        {/* DAFTAR KARTU MENU */}
+        <div className="grid menuGrid">
+          {menus.map((menu) => (
+            <article className="menuCard" key={menu.id}>
+              <div className="menuCardImage">
+                <MenuImage
+                  src={menu.gambar}
+                  alt={menu.nama}
+                />
+              </div>
+
+              <div className="cardBody">
+                <h2>{menu.nama}</h2>
+
+                <p>{menu.deskripsi}</p>
+
+                <strong>{rupiah(menu.harga)}</strong>
+
+                <AddToCart menu={menu} />
+              </div>
+            </article>
+          ))}
+
+          {menus.length === 0 && (
+            <p className="emptyMenu">
+              Belum ada menu tersedia.
+            </p>
+          )}
+        </div>
+
+      </section>
+    </main>
   );
 }
 
-function rupiah(n) {
+function rupiah(value) {
   return new Intl.NumberFormat("id-ID", {
     style: "currency",
     currency: "IDR",
     maximumFractionDigits: 0,
-  }).format(n);
+  }).format(value);
 }

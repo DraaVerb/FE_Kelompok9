@@ -9,10 +9,30 @@ export function Header() {
   const [user, setUser] = useState(null);
 
   useEffect(() => {
-    fetch("/api/auth/session")
-      .then((res) => res.json())
-      .then((session) => setUser(session?.user ?? null))
-      .catch(() => setUser(null));
+    let mounted = true;
+
+    async function loadSession() {
+      try {
+        const response = await fetch("/api/auth/session", {
+          cache: "no-store",
+        });
+
+        const session = await response.json();
+
+        if (mounted) {
+          setUser(session?.user ?? null);
+        }
+      } catch (error) {
+        console.error("Gagal mengambil session:", error);
+        if (mounted) setUser(null);
+      }
+    }
+
+    loadSession();
+
+    return () => {
+      mounted = false;
+    };
   }, []);
 
   return (
@@ -22,15 +42,19 @@ export function Header() {
       </Link>
 
       <nav>
+        <Link href="/">Home</Link>
         <Link href="/menu">Menu</Link>
         <Link href="/orders">Pesanan</Link>
 
-        {user?.role === "ADMIN" && <Link href="/admin">Admin</Link>}
+        {user?.role === "ADMIN" && (
+          <Link href="/admin">Admin</Link>
+        )}
 
         {user ? (
           <button
+            type="button"
             className="linkButton"
-            onClick={() => signOut({ callbackUrl: "/" })}
+            onClick={() => signOut({ callbackUrl: "/login" })}
           >
             Keluar
           </button>
@@ -39,7 +63,7 @@ export function Header() {
         )}
 
         <Link className="cartLink" href="/cart">
-          Keranjang
+          🛒 Keranjang
         </Link>
       </nav>
     </header>
@@ -52,10 +76,12 @@ export function AddToCart({ menu }) {
       const savedCart = localStorage.getItem("gudeg-cart");
       const cart = savedCart ? JSON.parse(savedCart) : [];
 
-      const found = cart.find((item) => item.menuId === menu.id);
+      const found = cart.find(
+        (item) => Number(item.menuId) === Number(menu.id)
+      );
 
       if (found) {
-        found.quantity += 1;
+        found.quantity = Number(found.quantity) + 1;
       } else {
         cart.push({
           menuId: menu.id,
@@ -76,8 +102,14 @@ export function AddToCart({ menu }) {
   };
 
   return (
-    <button type="button" onClick={add}>
-      Tambah ke keranjang
+    <button
+      type="button"
+      className="addToCartButton"
+      onClick={add}
+    >
+      <span className="addCartIcon">+</span>
+      <span>Tambah ke Keranjang</span>
+      <span className="addCartArrow">→</span>
     </button>
   );
 }

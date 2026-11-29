@@ -1,3 +1,4 @@
+
 import "./globals.css";
 import { Header } from "./components";
 
@@ -11,8 +12,10 @@ export default function RootLayout({ children }) {
     <html lang="id">
       <body>
         <Header />
-        <main className="container">{children}</main>
-        <footer className="footer">© {new Date().getFullYear()} Gudeg Jogja</footer>
+        {children}
+        <footer className="footer">
+          © {new Date().getFullYear()} Gudeg Jogja. Cita Rasa Khas Yogyakarta.
+        </footer>
       </body>
     </html>
   );
